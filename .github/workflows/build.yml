@@ -1,7 +1,7 @@
 name: Build Redmi Note 9 Kernel
 
-on: 
-  workflow_dispatch: # يتيح لك تشغيل البناء يدوياً بضغطة زر
+on:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -11,23 +11,20 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-       - name: Set up Environment & Dependencies
+    - name: Set up Environment & Dependencies
       run: |
         sudo apt update
-        # تثبيت الحزم الحديثة وحل بدائل الحزم القديمة والمحذوفة في Ubuntu 24.04
         sudo apt install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf libelf-dev libncurses5-dev libssl-dev libxml2 libxml2-utils rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 libsdl2-dev lzop
 
     - name: Clone Kernel Source
       run: |
         git clone https://github.com -b 4.14 kernel
-        # إذا كنت تريد التعديل على الكود وإضافة ملفاتك، يمكنك إما رفع التعديلات في مستودعك الخاص 
-        # وتغيير الرابط أعلاه لرابط مستودعك، أو استخدام أوامر sed/echo هنا لتعديل الـ Makefile.
 
     - name: Clone Toolchain (Proton Clang)
       run: |
         git clone https://github.com --depth=1 clang
 
-    - name: Clone AnyKernel3 (For Flashing Zip)
+    - name: Clone AnyKernel3
       run: |
         git clone https://github.com --depth=1 AnyKernel3
         rm -rf AnyKernel3/.git
@@ -36,16 +33,12 @@ jobs:
       run: |
         cd kernel
         export PATH="$(pwd)/../clang/bin:$PATH"
-        
-        # إعداد متغيرات البيئة للبناء
         export ARCH=arm64
         export SUBARCH=arm64
         
-        # تنظيف واستدعاء الإعدادات الافتراضية
         make mrproper
         make merlin_defconfig
         
-        # بدء عملية البناء البرمجي باستعمال Clang
         make -j$(nproc --all) \
           CC=clang \
           CLANG_TRIPLE=aarch64-linux-gnu- \
@@ -54,16 +47,11 @@ jobs:
 
     - name: Package Kernel into Flashable Zip
       run: |
-        # التأكد من نجاح البناء ووجود ملف النواة
         if [ -f kernel/arch/arm64/boot/Image.gz-dtb ]; then
           cp kernel/arch/arm64/boot/Image.gz-dtb AnyKernel3/
           cd AnyKernel3
-          
-          # تعديل إعدادات AnyKernel3 لتتوافق مع هاتف merlin
           sed -i 's/device.name1=/device.name1=merlin/g' anykernel.sh
           sed -i 's/block=/block=\/dev\/block\/by-name\/boot/g' anykernel.sh
-          
-          # ضغط الملف بصيغة zip جاهزة للتفليش
           zip -r9 ../Merlin-Violet-Kernel.zip *
         else
           echo "Error: Kernel compilation failed! Image.gz-dtb not found."
