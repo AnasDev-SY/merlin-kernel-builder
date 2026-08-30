@@ -11,10 +11,11 @@ jobs:
     - name: Checkout Repository
       uses: actions/checkout@v4
 
-    - name: Set up Environment & Dependencies
+       - name: Set up Environment & Dependencies
       run: |
         sudo apt update
-        sudo apt install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf libelf-dev libncurses5-dev libsdl1.1-dev libssl-dev libxml2 libxml2-utils lzops phoneinfosteer rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3
+        # تثبيت الحزم الحديثة وحل بدائل الحزم القديمة والمحذوفة في Ubuntu 24.04
+        sudo apt install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf libelf-dev libncurses5-dev libssl-dev libxml2 libxml2-utils rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3 libsdl2-dev lzop
 
     - name: Clone Kernel Source
       run: |
